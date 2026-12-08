@@ -157,7 +157,7 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-block-start: 18px; scroll-behavior: smooth; }
 body {
   background: var(--bg);
   color: var(--ink);
@@ -170,7 +170,13 @@ body {
   transition: background 0.3s ease, color 0.3s ease;
 }
 
-.shell { display: grid; grid-template-columns: var(--sidebar-w) 1fr; min-height: 100vh; }
+.shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  max-width: calc(1180px + var(--sidebar-w));
+  min-height: 100vh;
+  margin-inline: auto;
+}
 
 .sidebar {
   background: var(--nav-bg);
@@ -236,7 +242,10 @@ body {
 .sidebar-status-label { font-size: 9px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--status-k); margin-bottom: 6px; }
 #status { font-size: 11px; color: var(--nav-ink-2); font-weight: 500; line-height: 1.5; margin: 0; }
 
-.main { padding: 28px 32px 0; max-width: 1180px; width: 100%; display: flex; flex-direction: column; min-height: 100vh; }
+.main {
+  --section-gap: clamp(24px, 3vw, 38px);
+  padding: 28px 32px 0; min-width: 0; display: flex; flex-direction: column; min-height: 100vh;
+}
 
 .page-head {
   display: flex; justify-content: space-between; align-items: flex-end;
@@ -322,10 +331,13 @@ h2 {
 }
 h2::before { content: ''; width: 22px; height: 2px; background: var(--accent); border-radius: 1px; flex-shrink: 0; }
 
-.bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; margin-bottom: 8px; }
+.data-credit { margin-block-end: var(--section-gap); }
+.section-stack:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--section-gap); }
+.dashboard-sections { margin-block-end: var(--section-gap); }
+.analysis-section > h2 { margin-top: 0; }
+.analysis-section > h2::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 
 .week-section {
-  grid-column: span 12;
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
@@ -348,12 +360,15 @@ h2::before { content: ''; width: 22px; height: 2px; background: var(--accent); b
 
 .matchup-scroller {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 12px;
-  max-height: 340px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+  max-height: 440px;
   overflow-y: auto;
-  padding-right: 4px;
+  scrollbar-gutter: stable;
+  padding-right: 6px;
 }
+.matchup-scroller:focus-visible { outline: 2px solid var(--ink-3); outline-offset: 4px; }
+.matchup-scroller .empty { grid-column: 1 / -1; }
 .matchup-scroller::-webkit-scrollbar { width: 6px; }
 .matchup-scroller::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 3px; }
 
@@ -361,30 +376,29 @@ h2::before { content: ''; width: 22px; height: 2px; background: var(--accent); b
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  padding: 12px 14px;
-  display: flex; flex-direction: column; gap: 10px;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  padding: 16px;
+  display: flex; flex-direction: column; gap: 16px;
   position: relative; overflow: hidden;
 }
 .matchup-item::before {
   content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
   background: var(--pal-1);
 }
-.matchup-item:hover { border-color: var(--accent); box-shadow: var(--shadow-2); transform: translateY(-2px); }
 .matchup-header {
-  display: flex; justify-content: space-between; align-items: center;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
   font-size: 10px; color: var(--ink-3); font-weight: 700;
   text-transform: uppercase; letter-spacing: 0.08em;
 }
-.matchup-teams { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.m-team { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
-.m-team.away { justify-content: flex-end; text-align: right; }
-.m-team-name {
-  font-weight: 700; font-size: 12px;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  color: var(--ink);
+.matchup-teams {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
 }
+.m-team { display: grid; justify-items: center; gap: 8px; text-align: center; }
+.m-team-name { font-weight: 700; color: var(--ink); }
 .m-score {
+  margin-top: 6px;
   font-size: 14px; font-weight: 800;
   padding: 4px 8px;
   background: var(--nav-bg);
@@ -394,6 +408,7 @@ h2::before { content: ''; width: 22px; height: 2px; background: var(--accent); b
   flex-shrink: 0;
   letter-spacing: 0.02em;
 }
+.matchup-note { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); text-align: center; }
 .status-pill {
   font-size: 9px; font-weight: 800;
   padding: 2px 7px;
@@ -404,7 +419,7 @@ h2::before { content: ''; width: 22px; height: 2px; background: var(--accent); b
 .status-pill.final { background: var(--pal-2); color: var(--pal-1); }
 .status-pill.upcoming { background: var(--accent); color: var(--accent-ink); }
 
-#cards { grid-column: span 12; display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+#cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
 
 .card {
   background: var(--card);
@@ -506,7 +521,6 @@ h2::before { content: ''; width: 22px; height: 2px; background: var(--accent); b
 .chip img { width: 15px; height: 15px; object-fit: contain; flex-shrink: 0; }
 
 .panel {
-  grid-column: span 12;
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
@@ -552,53 +566,58 @@ ul { color: var(--ink-2); font-size: 12px; padding-left: 18px; margin: 8px 0 0; 
 ul li { margin-bottom: 3px; }
 
 .theme-team-section {
-  grid-column: span 12;
-  background: var(--card);
+  background: var(--bg-2);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  padding: 20px 22px;
-  box-shadow: var(--shadow-1);
+  padding: 22px;
 }
 .theme-team-section h2 { margin-top: 0; }
+.theme-intro { margin-bottom: 18px; }
 .theme-team-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
-  margin-bottom: 18px;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 14px;
 }
+.theme-option:nth-child(5) { grid-column: 2 / span 2; }
 .theme-option {
-  background: var(--bg-2);
-  border: 2px solid var(--line);
+  grid-column: span 2;
+  background: var(--card);
+  border: 1px solid var(--line-2);
   border-radius: var(--radius-md);
-  padding: 14px;
+  padding: 0;
+  min-width: 0;
+  overflow: hidden;
   cursor: pointer;
-  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
-  display: flex; flex-direction: column; gap: 10px;
-  position: relative;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  display: flex; flex-direction: column;
   text-align: left;
   font-family: inherit;
 }
-.theme-option:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow-2); }
+.theme-option:hover { border-color: var(--ink-3); box-shadow: var(--shadow-2); transform: none; }
+.theme-option:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .theme-option.is-active {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(247,120,107,0.15);
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
 }
-.theme-option.is-active::after {
-  content: '✓';
-  position: absolute; top: 8px; right: 10px;
-  font-size: 14px; font-weight: 900; color: var(--accent);
+.theme-swatches { display: grid; grid-template-columns: repeat(4, 1fr); height: 32px; width: 100%; border-bottom: 1px solid var(--line); }
+.theme-details { display: grid; gap: 4px; width: 100%; padding: 12px; }
+.theme-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.theme-title::after {
+  content: '';
+  width: 12px; height: 12px; flex: none;
+  border: 1px solid var(--ink-3);
+  border-radius: 50%;
 }
-.theme-swatches { display: flex; gap: 4px; }
-.theme-swatch { width: 22px; height: 22px; border-radius: 4px; border: 1px solid rgba(0,0,0,0.1); }
+.theme-option.is-active .theme-title::after { border-color: var(--ink); background: var(--ink); box-shadow: inset 0 0 0 2px var(--card); }
 .theme-name { font-size: 13px; font-weight: 800; color: var(--ink); }
 .theme-desc { font-size: 11px; color: var(--ink-3); font-weight: 500; }
 
 .custom-palette {
-  background: var(--bg-2);
+  background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   padding: 16px;
-  margin-top: 8px;
+  margin-top: 20px;
 }
 .custom-palette h3 {
   font-size: 10px; font-weight: 800;
@@ -784,8 +803,15 @@ select:focus-visible, button:focus-visible, input:focus-visible, a:focus-visible
   .site-footer { margin-left: -22px; margin-right: -22px; padding-left: 22px; padding-right: 22px; }
 }
 
+@media (max-width: 879px) {
+  .theme-team-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .theme-option:nth-child(5) { grid-column: span 2; }
+  .theme-option:last-child { grid-column: 2 / span 2; }
+}
+
 @media (max-width: 760px) {
-  .shell { grid-template-columns: 1fr; }
+  html { scroll-padding-block-start: calc(68px + env(safe-area-inset-top, 0px)); }
+  .shell { grid-template-columns: minmax(0, 1fr); }
   .sidebar {
     position: sticky; top: 0; height: auto;
     flex-direction: row; align-items: center;
@@ -813,9 +839,10 @@ select:focus-visible, button:focus-visible, input:focus-visible, a:focus-visible
   .page-meta { width: 100%; }
   .page-meta-item { flex: 1; min-width: 90px; }
   .controls { grid-template-columns: 1fr; padding: 16px; }
-  .bento { gap: 14px; }
   .week-section, .panel, .theme-team-section { padding: 16px; }
   .matchup-scroller { grid-template-columns: 1fr; max-height: 400px; }
+  .theme-team-grid { grid-template-columns: minmax(0, 1fr); }
+  .theme-option, .theme-option:nth-child(5), .theme-option:last-child { grid-column: auto; }
   .banner { padding: 14px 16px; }
   .record { margin: 14px 16px 2px; }
   .sub { margin: 0 16px 12px; }
@@ -878,7 +905,7 @@ th { font-size: 11px; }
 .nav-item, .theme-option { text-transform: none; letter-spacing: normal; }
 .nav-item:hover, .theme-option:hover { filter: none; }
 .nav-item:hover { transform: none; }
-.theme-option:hover { background: var(--bg-2); }
+.theme-option:hover { background: var(--card); }
 
 /* 7 · Comparison table fits phones without sideways scroll */
 table { min-width: 0; }
@@ -920,7 +947,7 @@ table .team-logo, table .team-logo-fallback { width: 26px; height: 26px; font-si
       <div class="nav-label">Dashboard</div>
       <button class="nav-item is-active" type="button"><span class="dot"></span><span class="nav-text">Overview</span></button>
       <button class="nav-item" type="button" data-scroll="current-week-section"><span class="dot"></span><span class="nav-text">This Week</span></button>
-      <button class="nav-item" type="button" data-scroll="cards"><span class="dot"></span><span class="nav-text">Matchups</span></button>
+      <button class="nav-item" type="button" data-scroll="team-overview"><span class="dot"></span><span class="nav-text">Matchups</span></button>
       <button class="nav-item" type="button" data-scroll="theme-team-section"><span class="dot"></span><span class="nav-text">Theme Team</span></button>
     </nav>
 
@@ -963,21 +990,62 @@ table .team-logo, table .team-logo-fallback { width: 26px; height: 26px; font-si
       <div class="field"><label for="least">Rival / Least Favorite</label><select id="least"></select></div>
     </div>
     <div id="msg" class="err" role="alert" style="display:none"></div>
-    <p class="note" style="margin-bottom: 20px;">Data powered by nflverse (free public analytics). Team assets & schedule synced securely via Netlify serverless functions.</p>
+    <p class="note data-credit">Data powered by nflverse (free public analytics). Team assets & schedule synced securely via Netlify serverless functions.</p>
 
-    <div class="bento">
+    <div class="section-stack dashboard-sections">
 
       <section class="week-section" id="current-week-section">
-        <h2 style="margin-top:0">This Week's Matchups</h2>
+        <h2 id="current-week-heading">This Week's Matchups</h2>
         <div class="week-range-banner" id="week-range-label">Calculating current week range…</div>
-        <div class="matchup-scroller" id="current-week-matchups">
+        <div class="matchup-scroller" id="current-week-matchups" role="region" aria-labelledby="current-week-heading" tabindex="0">
           <div class="empty">Loading current week games…</div>
         </div>
       </section>
 
+      <div class="section-stack" id="out" hidden>
+        <section class="analysis-section" id="team-overview">
+          <h2>Team Overview</h2>
+          <div id="cards"></div>
+        </section>
+
+        <section class="analysis-section">
+          <h2>Head-to-Head Comparison</h2>
+          <div class="panel">
+            <div class="table-wrap" id="compare"></div>
+            <div id="series"></div>
+          </div>
+        </section>
+
+        <section class="analysis-section">
+          <h2>Matchup Simulator & Prediction</h2>
+          <div class="panel">
+            <div class="grid2" style="margin-bottom: 14px; display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap:14px;">
+              <div class="field">
+                <label for="simTeamA">Team A (Home / Away)</label>
+                <select id="simTeamA"></select>
+              </div>
+              <div class="field">
+                <label for="simTeamB">Team B (Opponent)</label>
+                <select id="simTeamB"></select>
+              </div>
+            </div>
+            <div class="field" style="max-width: 340px; margin-bottom: 14px;">
+              <label for="where">Venue Location</label>
+              <select id="where">
+                <option value="a">At Team A's Home Stadium</option>
+                <option value="b">At Team B's Home Stadium</option>
+              </select>
+            </div>
+            <div id="matchup"></div>
+            <h3 style="margin:18px 0 6px; font-size:10px; text-transform:uppercase; letter-spacing:0.14em; color:var(--ink-3); font-weight:800;">Simulation Model Assumptions</h3>
+            <ul id="ign"></ul>
+          </div>
+        </section>
+      </div>
+
       <section class="theme-team-section" id="theme-team-section">
-        <h2 style="margin-top:0">Theme Team</h2>
-        <p class="note" style="margin-bottom: 16px;">Make it yours. Choose a visual theme, or build a custom color palette that applies across the entire dashboard.</p>
+        <h2>Theme Team</h2>
+        <p class="note theme-intro">Choose a preset or build a custom color palette for the entire dashboard.</p>
 
         <div class="theme-team-grid" id="theme-grid"></div>
 
@@ -1019,40 +1087,6 @@ table .team-logo, table .team-logo-fallback { width: 26px; height: 26px; font-si
           </div>
         </div>
       </section>
-
-      <div id="out" style="display:none; grid-column: span 12;">
-        <div id="cards"></div>
-
-        <h2>Head-to-Head Comparison</h2>
-        <div class="panel" style="grid-column: span 12;">
-          <div class="table-wrap" id="compare"></div>
-          <div id="series"></div>
-        </div>
-
-        <h2>Matchup Simulator & Prediction</h2>
-        <div class="panel" style="grid-column: span 12;">
-          <div class="grid2" style="margin-bottom: 14px; display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap:14px;">
-            <div class="field">
-              <label for="simTeamA">Team A (Home / Away)</label>
-              <select id="simTeamA"></select>
-            </div>
-            <div class="field">
-              <label for="simTeamB">Team B (Opponent)</label>
-              <select id="simTeamB"></select>
-            </div>
-          </div>
-          <div class="field" style="max-width: 340px; margin-bottom: 14px;">
-            <label for="where">Venue Location</label>
-            <select id="where">
-              <option value="a">At Team A's Home Stadium</option>
-              <option value="b">At Team B's Home Stadium</option>
-            </select>
-          </div>
-          <div id="matchup"></div>
-          <h3 style="margin:18px 0 6px; font-size:10px; text-transform:uppercase; letter-spacing:0.14em; color:var(--ink-3); font-weight:800;">Simulation Model Assumptions</h3>
-          <ul id="ign"></ul>
-        </div>
-      </div>
 
     </div>
 
@@ -1271,17 +1305,17 @@ function renderCurrentWeek() {
           <span class="status-pill ${done ? 'final' : 'upcoming'}">${done ? 'Final' : 'Upcoming'}</span>
         </div>
         <div class="matchup-teams">
-          <div class="m-team away">
-            <span class="m-team-name">${esc(awayInfo.name)}</span>
+          <div class="m-team">
             ${getLogo(g.away)}
+            <span class="m-team-name">${esc(awayInfo.name)}</span>
           </div>
           <div class="m-score">${done ? `${g.awayScore} - ${g.homeScore}` : 'VS'}</div>
-          <div class="m-team home">
+          <div class="m-team">
             ${getLogo(g.home)}
             <span class="m-team-name">${esc(homeInfo.name)}</span>
           </div>
         </div>
-        <div class="note" style="text-align:center">${done ? 'Matchup completed' : 'Scheduled kickoff'}</div>
+        <div class="note matchup-note">${done ? 'Matchup completed' : 'Scheduled kickoff'}</div>
       </div>
     `;
   }).join("");
@@ -1385,11 +1419,11 @@ function persist() { try { localStorage.setItem(KEY, JSON.stringify({fav:$("fav"
 
 function render() {
   const f = $("fav").value, l = $("least").value;
-  $("out").style.display = "none";
+  $("out").hidden = true;
   if(!f || !l) { $("msg").style.display = "block"; $("msg").textContent = "Please select both your favorite team and rival team."; return; }
   if(f === l) { $("msg").style.display = "block"; $("msg").textContent = "Please choose two different teams."; return; }
   $("msg").style.display = "none";
-  $("out").style.display = "block";
+  $("out").hidden = false;
   $("cards").innerHTML = card(f, "fav") + card(l, "least");
   $("compare").innerHTML = compare(f, l);
   $("series").innerHTML = series(f, l);
@@ -1442,7 +1476,7 @@ async function load(requested) {
     render();
     updatePersonalWelcome();
   } catch(e) {
-    $("out").style.display = "none";
+    $("out").hidden = true;
     $("current-week-section").style.display = "none";
     $("status").textContent = "Connection error";
     $("msg").style.display = "block";
@@ -1519,7 +1553,9 @@ const ThemeTeam = (() => {
 
   function updateThemeButtons() {
     document.querySelectorAll(".theme-option").forEach(btn => {
-      btn.classList.toggle("is-active", btn.dataset.themeId === currentTheme);
+      const selected = btn.dataset.themeId === currentTheme;
+      btn.classList.toggle("is-active", selected);
+      btn.setAttribute("aria-pressed", String(selected));
     });
   }
 
@@ -1547,11 +1583,13 @@ const ThemeTeam = (() => {
     if (!grid) return;
     grid.innerHTML = THEMES.map(t => `
       <button type="button" class="theme-option" data-theme-id="${t.id}">
-        <div class="theme-swatches">
-          ${t.swatches.map(s => `<span class="theme-swatch" style="background:${s}"></span>`).join("")}
-        </div>
-        <div class="theme-name">${t.name}</div>
-        <div class="theme-desc">${t.desc}</div>
+        <span class="theme-swatches" aria-hidden="true">
+          ${t.swatches.map(s => `<span style="background:${s}"></span>`).join("")}
+        </span>
+        <span class="theme-details">
+          <span class="theme-title"><span class="theme-name">${t.name}</span></span>
+          <span class="theme-desc">${t.desc}</span>
+        </span>
       </button>
     `).join("");
     grid.querySelectorAll(".theme-option").forEach(btn => {
@@ -1618,7 +1656,7 @@ function wireNavScroll() {
     btn.addEventListener("click", () => {
       const target = document.getElementById(btn.dataset.scroll);
       if (target) {
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        target.scrollIntoView({ block: "start" });
         document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("is-active"));
         btn.classList.add("is-active");
       }
